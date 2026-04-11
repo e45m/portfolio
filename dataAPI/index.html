@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+
+    <!-- Metadatos Open Graph (og:) esenciales -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SECOP Explorador de Contratos (Licitación de Obra Pública) : Contratación Pública en Colombia">
+    <meta property="og:description" content="Explora y analiza los datos de contratación pública en Colombia usando la API del SECOP. Filtra, visualiza y obtén información clave de manera interactiva.">
+<!--     <meta property="og:url" content="https://tu-sitio-web.com">  -->
+<!--     <meta property="og:image" content="https://tu-sitio-web.com/images/imagen-principal.jpg">-->
+    <meta property="og:locale" content="es_CO"> <!-- Código de idioma y país para Colombia -->
+
+<!--     <meta property="og:site_name" content="Buscador de Datos Secop 2"> -->
+<!--     <meta property="og:image:alt" content="Interfaz de la aplicación SECOP Data Explorer mostrando gráficos de contratación pública.">  -->
+<!--     <meta property="og:image:width" content="1200"> -->
+<!--     <meta property="og:image:height" content="630"> -->
+
+
+
+
+    <title>Consulta de procesos SECOP 2 Datos Abiertos Colombia</title>
+    <link rel="stylesheet" href="/static/styles_1.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="util.js"></script>
+    <script src="script_1.js"></script>
+</head>
+
+<body>
+
+
+
+    <div class="container">
+        <h1>Consulta Datos de Contratación Colombia (Modalidad Licitación de Obra Pública)- SECOP 2</h1>
+
+
+
+        <!-- Input para los códigos UNSPSC -->
+<label for="unspscCodes">Códigos UNSPSC: consulte : <a href="https://linea.ccb.org.co/clasificadorunspsc/forms/formulariotermcondiclasificador.aspx" target="_blank"> aqui </a> los codigos o familias (ejemplo: 72, 3012,8011) </label>
+<input type="text"  id="unspscCodes" value="72,3012,8011" title= "">
+
+
+                <!-- Input para los códigos UNSPSC -->
+
+<div class="tarjeta" style= "margin: 0px;width:98%" >
+<label for="modalidad" style="width: auto;display:flex;">Modalidad <br> (Ctr. para seleccionar varias):</label>
+
+<select multiple id='modalidad' style="width: auto;">
+  <option value="Selección Abreviada Menor Cuantía Sin Manifestación Interés">Selección Abreviada Menor Cuantía Sin Manifestación Interés</option>
+  <option value="Concurso de méritos abierto">Concurso de méritos abierto</option>
+  <option value="Licitación pública Obra Publica" selected>Licitación pública Obra Publica</option>
+  <option value="Solicitud de información a los Proveedores">Solicitud de información a los Proveedores</option>
+  <option value="Subasta de prueba">Subasta de prueba</option>
+  <option value="Selección Abreviada de Menor Cuantía">Selección Abreviada de Menor Cuantía</option>
+  <option value="Enajenación de bienes con sobre cerrado">Enajenación de bienes con sobre cerrado</option>
+  <option value="Contratación Directa (con ofertas)">Contratación Directa (con ofertas)</option>
+  <option value="Licitación pública">Licitación pública</option>
+  <option value="Enajenación de bienes con subasta">Enajenación de bienes con subasta</option>
+</select>
+
+<label for="fase" style="width: auto;display:flex;">Fase del proceso <br> (Ctr. para seleccionar varias):</label>
+<select multiple id='fase' style="width: auto;">
+  <option value="Presentación de oferta" >Presentación de oferta</option>
+  <option value="Selección de ofertas (borrador)">Selección de ofertas (borrador)</option>
+  <option value="Presentación de Observaciones">Presentación de Observaciones</option>
+  <option value="Presentación de oferta (precalificación)">Presentación de oferta (precalificación)</option>
+  <option value="Presentación de observaciones (precalificación)">Presentación de observaciones (precalificación)</option>
+  <option value="Proceso de ofertas">Proceso de ofertas</option>
+  <option value="Fase de Concurso">Fase de Concurso</option>
+  <option value="Clarification submission">Clarification submission</option>
+  <option value="Manifestación de Interés (Menor Cuantía)">Manifestación de Interés (Menor Cuantía)</option>
+  <option value="Fase de Selección (Presentación de ofertas)" selected>Fase de Selección (Presentación de ofertas)</option>
+</select>
+
+</div>
+    <!-- Filtro por rango de precios -->
+        <label for="precioMin">Precio Mínimo:</label>
+        <input type="number" id="precioMin" value=0 placeholder="Mínimo" onkeyup="filtrarTabla()">
+
+        <label for="precioMax">Precio Máximo:</label>
+        <input type="number" id="precioMax" placeholder="Máximo" onkeyup="filtrarTabla()">
+        <br>
+
+        <label for="filtroEntidad">Filtrar por Entidad:</label>
+        <input type="text" id="filtroEntidad" onkeyup="filtrarTabla()" placeholder="Entidad">
+
+
+
+        <!-- Contenedor para los filtros -->
+
+
+        <label for="filtroObjeto">Filtrar por Objeto:</label>
+        <input type="text" id="filtroObjeto" onkeyup="filtrarTabla()" placeholder="Objeto">
+
+        <label for="ordenar_por">Ordenar resultador por: </label>
+        <select id="opt_ordenar_por" onchange="cargarDatos()">
+            <option value="odrIDProceso">ID Proceso/Más reciente</option>
+            <option value="OrdPresupu">Mayor a menor presupuesto</option>
+            <option value="OrdEntidad">Entidad Alfabeticamente</option>
+        </select>
+
+
+
+       <button onclick="cargarDatos()">Aplicar Filtros</button>
+
+<!--    </div>
+
+        <div class="container">-->
+
+        <!-- Contenedor para los gráficos -->
+        <div class="graficos-container" style="display:none;" id="graficosContainer">
+            <div class="grafico">
+                <h3>Suma de Presupuestos por Entidad (Top 10)</h3>
+                <canvas id="presupuestosEntidadChart"></canvas>
+            </div>
+
+            <div class="grafico">
+                <h3>Presupuestos a lo Largo del Tiempo (Últimos 12 Meses)</h3>
+                <canvas id="presupuestosTiempoChart"></canvas>
+            </div>
+
+            <div class="grafico">
+                <h3>Número de Procesos por Tipo de Trabajo (UNSPSC Top 10)</h3>
+                <canvas id="procesosUnspscChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tarjeta separada para el promedio -->
+
+        <div class="tarjeta" style="display:none;" id="tarjetaPromedio">
+
+            <h3>Promedio de Presupuesto vs. Promedio Plazo</h3>
+            <p id="promedioPresupuestoPlazo"></p>
+        </div>
+
+<!-- </div>-->
+
+
+        <div class="table-container">
+
+        <!-- Tabla donde se mostrarán los resultados -->
+        <table id="tablaResultados">
+            <thead>
+                <tr>
+                    <th>ID Proceso</th>
+                    <th>Entidad</th>
+                    <th>Numero</th>
+                    <th>Objeto</th>
+                    <th>Fase</th>
+                    <th>Publicado</th>
+                    <th>Presupuesto</th>
+                    <th>Modalidad</th>
+                    <th>Plazo</th>
+                    <th>Meses-dias</th>
+                    <th>Lotes</th>
+                    <th>Estado</th>
+                    <th>Link</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Los datos se insertarán aquí dinámicamente -->
+            </tbody>
+        </table>
+
+    </div>
+<!--      <div class="container"> -->
+
+        <!-- Botón para regresar al portafolio -->
+        <a href="https://e45m.github.io/portfolio/" class="back-button" target="_blank">Regresar al Portafolio</a>
+
+        <!-- Pie de página -->
+        <footer class="footer">
+            <p>
+                Esta página se publicó gracias a <a href="https://pages.github.com/" target="_blank">GitHub Pages</a> |
+                Conéctate conmigo en <a href="https://www.linkedin.com/in/efren-sandoval-mora-81585058/" target="_blank">LinkedIn</a>
+                Efrén Sandoval Mora (2025)
+            </p>
+        </footer>
+
+    </div>
+<script>// Cargar los datos al cargar la página
+document.addEventListener('DOMContentLoaded', function() {cargarDatos();});
+</script>
+
+</body>
+</html>

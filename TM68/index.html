@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+
+    <!-- Metadatos Open Graph (og:) esenciales -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Analisis contrato TM av 68">
+    <meta property="og:description" content="Dashboard sobre el contrato Trasmilenio av 68.">
+    <meta property="og:url" content="/">
+    <meta property="og:image" content="/static/dashIdu.png">
+     <meta property="og:locale" content="es_CO"> <!-- Código de idioma y país para Colombia -->
+
+     <meta property="og:site_name" content="Buscador de Datos Secop 2">
+     <meta property="og:image:alt" content="Interfaz de la aplicación SECOP Data Explorer mostrando gráficos de contratación pública.">
+     <meta property="og:image:width" content="1200">
+     <meta property="og:image:height" content="630">
+
+
+
+
+    <title>Contrato IDU-348-2020 Trasmilenio av 68</title>
+    <link rel="stylesheet" href="/static/styledash.css">
+
+<!--    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.3.0/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon"></script>
+
+    <script src="tmdb.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Avance en la ejecución del contrato Trasmilenio AV 68 <br>
+        (con base en información pública)</h1>
+
+        <p style="color:blue; margin:30px">
+        Este dashboard se ha realizado con base en la información publicada en el secop 2, unicamente como un ejercicio demostrativo <br>
+        <em>El autor de este sitio web no tiene ninguna relación con el contratista.</em>
+        </p>
+
+
+        <select id="selectGrupo" onchange="cargarDatos()">
+            <option value='1' >Grupo 1</option>
+            <option value='2' >Grupo 2</option>
+            <option value='3' >Grupo 3</option>
+            <option value='4' >Grupo 4</option>
+            <option value='5' >Grupo 5</option>
+            <option value='6' >Grupo 6</option>
+            <option value='7' >Grupo 7</option>
+            <option value='8' >Grupo 8</option>
+            <option value='9' >Grupo 9</option>
+        </select>
+
+        <div class="cardContainer">
+
+        <div class="tarjeta">
+            <div class="card-title">Total Facturado</div>
+            <div class="kpi-value" id="card-facturado"></div>
+            <div class="kpi-label" id="label-facturado"></div>
+        </div>
+
+        <div class="tarjeta">
+            <div class="card-title">Avance General</div>
+            <div class="kpi-value" id="avance-general"></div>
+            <div class="kpi-label">Porcentaje de Avance</div>
+        </div>
+
+        <div class="tarjeta">
+            <div class="card-title">Km de Malla Vial construidos</div>
+            <div class="kpi-value" id="variacion-plazo"></div>
+            <div class="kpi-label" id="label-variacion-plazo" ></div>
+        </div>
+
+        <div class="tarjeta">
+            <div class="card-title">m2 de espacio Público</div>
+            <div class="kpi-value" id="variacion-presupuesto"></div>
+            <div class="kpi-label" id="label-variacion-presupuesto"></div>
+        </div>
+
+        <div class="tarjeta">
+            <div class="card-title">km de Cicloruta</div>
+            <div class="kpi-value" id="cardkmCruta"></div>
+            <div class="kpi-label" id="labelkmCruta"></div>
+        </div>
+
+    </div>
+
+
+        <!-- Contenedor para los gráficos -->
+        <div class="graficos-container" style="display:flex;" id="graficosContainer">
+            <div class="grafico" style='width:50%;'>
+                <h3>Valor pagado dentro del contrato:</h3>
+                <canvas id="lineasFacturacion"></canvas>
+            </div>
+
+            <div class="grafico" style='width:50%;'>
+                <h3>Avance del proyecto en Porcentaje</h3>
+                <canvas id="lineasAvanceProcent"></canvas>
+            </div>
+
+        </div>
+        <div class="graficos-container" style="display:flex;" id="graficosContainer">
+
+            <div class="grafico" style='width:50%;'>
+               <div class="flex-container">
+                    <div >
+                        <h2>Análisis PMP (Último Informe)</h2>
+                        <table class="info-table" id="evm-table">
+                        <thead>
+                            <tr>
+                            <th>Métrica (PMP)</th>
+                            <th>Fórmula</th>
+                            <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                        </table>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="grafico" style='width:50%;'>
+
+            <section id="goal-completion">
+                <h2>Avance de Metas</h2>
+                <div class="progress-item">
+                    <label>Km de Troncal:</label>
+                    <progress id="troncal-progress" value="0" max="100"></progress>
+                    <span id="troncal-percentage">0%</span>
+                </div>
+                <div class="progress-item">
+                    <label>Km-Carril Malla Vial Arterial:</label>
+                    <progress id="malla-vial-progress" value="0" max="100"></progress>
+                    <span id="malla-vial-percentage">0%</span>
+                </div>
+                <div class="progress-item">
+                    <label>m2 Espacio Público:</label>
+                    <progress id="espacio-publico-progress" value="0" max="100"></progress>
+                    <span id="espacio-publico-percentage">0%</span>
+                </div>
+                <div class="progress-item">
+                    <label>Km de Ciclorruta:</label>
+                    <progress id="ciclorruta-progress" value="0" max="100"></progress>
+                    <span id="ciclorruta-percentage">0%</span>
+                </div>
+                <div class="progress-item">
+                    <label>Puentes Peatonales:</label>
+                    <progress id="puentes-peatonales-progress" value="0" max="100"></progress>
+                    <span id="puentes-peatonales-percentage">0%</span>
+                </div>
+                <div class="progress-item">
+                    <label>Cicloparqueaderos:</label>
+                    <progress id="cicloparqueaderos-progress" value="0" max="100"></progress>
+                    <span id="cicloparqueaderos-percentage">0%</span>
+                </div>
+            </section>
+
+            </div>
+        </div>
+
+
+        <!-- Tarjeta separada para el promedio -->
+          <div class="cardContainer">
+            <div class="tarjeta">
+                <div class="card-title">Problemas y Observaciones</div>
+                <table id="problems-table">
+                <thead>
+                    <tr>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+                </table>
+            </div>
+
+            <div class="tarjeta">
+                <div class="card-title">Fuentes de información</div>
+                <table id="info-table">
+                <thead>
+                    <tr>
+                    <th>Titulo</th>
+                    <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                    <td>Contrato en Secop II</td>
+                    <td><a href="https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.999906&isFromPublicArea=True&isModal=true&asPopupView=true"
+         target="_blank">link</a></td>
+                    </tr>
+
+                </tbody>
+                </table>
+            </div>
+        </div>
+   </div>
+
+
+    </div>
+
+
+
+        <p>
+        Toda la información proviene del sitio Publico de contratación: consultelo en el siguiente:
+        <a href="https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.999906&isFromPublicArea=True&isModal=true&asPopupView=true"
+         target="_blank">link</a>
+       </p>
+
+        <!-- Botón para regresar al portafolio -->
+        <a href="https://e45m.github.io/portfolio/" class="back-button" target="_blank">Regresar al Portafolio</a>
+
+        <!-- Pie de página -->
+        <footer class="footer">
+            <p>
+                Esta página se publicó gracias a <a href="https://pages.github.com/" target="_blank">GitHub Pages</a> |
+                Conéctate conmigo en <a href="https://www.linkedin.com/in/efren-sandoval-mora-81585058/" target="_blank">LinkedIn</a>
+                Efrén Sandoval Mora (2025)
+            </p>
+        </footer>
+    </div>
+<script>// Cargar los datos al cargar la página
+document.addEventListener('DOMContentLoaded', function() {cargarDatos();});
+</script>
+
+</body>
+</html>
