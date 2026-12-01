@@ -1,0 +1,23 @@
+// Registro de herramientas. Para agregar una: crear tools/<id>/index.js (export default { mount }) y añadir una entrada aquí.
+export const TOOLS = [
+  { id: 'mamposteria', title: 'Mampostería estructural', icon: '▦', tags: ['NSR-10 A', 'D', 'B'],
+    desc: 'Análisis por rigidez, FHE, diseño de muros (Título D), placa de entrepiso, escalera y cimentación; informe, fichas, planos DXF e IFC.',
+    load: () => import('../tools/mamposteria/index.js') },
+  { id: 'columnas', title: 'Columnas', icon: '▮', tags: ['NSR-10 C', 'Interacción'], desc: 'Diagramas de interacción ΦPn–ΦMn de columnas rectangulares y circulares, verificación de cargas y croquis de sección.', load: () => import('../tools/columnas/index.js') },
+  { id: 'vigas', title: 'Vigas rectangulares', icon: '▬', tags: ['NSR-10 C'], desc: 'Flexión y cortante de vigas rectangulares con criterios de cuantía como opciones; croquis con bloque de esfuerzos.', load: () => import('../tools/vigas/index.js') },
+  { id: 'zapatas', title: 'Zapatas', icon: '⊥', tags: ['NSR-10 C', 'H'], desc: 'Zapatas centradas, excéntricas, de doble excentricidad y corridas: presiones, flexión, cortante y punzonamiento.', load: () => import('../tools/zapatas/index.js') },
+  { id: 'escaleras', title: 'Escaleras', icon: '◢', tags: ['NSR-10 C'], desc: 'Cinco tipologías de escaleras de concreto: losa inclinada, con descanso, peldaños en voladizo y sobre zancas.', load: () => import('../tools/escaleras/index.js') },
+  { id: 'muro-voladizo', title: 'Muro en voladizo', icon: '⌐', tags: ['NSR-10 C', 'H'], desc: 'Muro pantalla: empuje de Rankine, estabilidad y diseño por metro de pantalla, puntera y talón.', load: () => import('../tools/muro-voladizo/index.js') },
+  { id: 'losa-puente', title: 'Losa de puente', icon: '≈', tags: ['Puentes'], desc: 'Refuerzo perpendicular al tráfico y de distribución en losas de puente.', load: () => import('../tools/losa-puente/index.js') },
+  { id: 'anclajes', title: 'Ganchos y desarrollo', icon: '↰', tags: ['NSR-10 C.12'], desc: 'Ganchos estándar, doblado de estribos y longitudes de desarrollo y traslapo.', load: () => import('../tools/anclajes/index.js') },
+  { id: 'despiece', title: 'Despiece de refuerzo', icon: '✎', tags: ['DXF', 'CSV'], desc: 'Marcas, longitudes de corte, cuadro de despiece y dibujos de vigas, columnas, zapatas, escaleras y muros.', load: () => import('../tools/despiece/index.js') },
+  { id: 'titulo-e', title: 'Verificación Título E', icon: '⌂', tags: ['NSR-10 E'],
+    desc: 'Verificación simplificada de viviendas de mampostería de uno y dos pisos, independiente del diseño del Título D.',
+    load: () => import('../tools/titulo-e/index.js') },
+  { id: 'no-estructurales', title: 'Elementos no estructurales', icon: '◫', tags: ['NSR-10 A.9'],
+    desc: 'Fuerza sísmica de diseño Fp para elementos no estructurales, fachadas y sus conexiones.',
+    load: () => import('../tools/no-estructurales/index.js') },
+  { id: 'viento', title: 'Viento (Título B)', icon: '≋', tags: ['NSR-10 B.6'],
+    desc: 'Presiones de viento sobre cubiertas y muros por el método simplificado.',
+    load: () => import('../tools/viento/index.js') },
+];
